@@ -1,0 +1,13 @@
+# Config mit Bot-Token – NIEMALS einchecken
+config.json
+
+# Build-Ausgaben
+bin/
+obj/
+
+# User-spezifische Dateien
+*.user
+.vs/
+
+# Laufzeit
+commands.json

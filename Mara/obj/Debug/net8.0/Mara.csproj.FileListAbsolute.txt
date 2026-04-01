@@ -33,3 +33,4 @@ D:\frakbot mara\mara-bot\Mara\obj\Debug\net8.0\refint\Mara.dll
 D:\frakbot mara\mara-bot\Mara\obj\Debug\net8.0\Mara.pdb
 D:\frakbot mara\mara-bot\Mara\obj\Debug\net8.0\Mara.genruntimeconfig.cache
 D:\frakbot mara\mara-bot\Mara\obj\Debug\net8.0\ref\Mara.dll
+D:\frakbot mara\mara-bot\Mara\obj\Debug\net8.0\Mara.sourcelink.json

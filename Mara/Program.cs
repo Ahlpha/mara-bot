@@ -12,9 +12,27 @@ namespace MG13;
 
 public class Program
 {
-    public static string token =
-        "MTQ4ODk1NzE1MjkwMTk4ODU0NA.GPaRnv._NB6ltQWpjCejqiIvA354TiaYS-lL69SFCAIHo";
+    public static string token = LoadToken();
     public static DiscordSocketClient _client = null!;
+
+    private static string LoadToken()
+    {
+        const string configPath = "config.json";
+        if (!System.IO.File.Exists(configPath))
+        {
+            var template = new JsonSerializerOptions { WriteIndented = true };
+            var obj = new { token = "" };
+            System.IO.File.WriteAllText(configPath, System.Text.Json.JsonSerializer.Serialize(obj, template));
+            throw new InvalidOperationException("config.json wurde erstellt.");
+        }
+
+        using var stream = System.IO.File.OpenRead(configPath);
+        var doc = JsonDocument.Parse(stream);
+        if (!doc.RootElement.TryGetProperty("token", out var tokenProp) || string.IsNullOrWhiteSpace(tokenProp.GetString()))
+            throw new InvalidOperationException("'token' fehlt oder ist leer in config.json.");
+
+        return tokenProp.GetString()!;
+    }
     private InteractionService _interactionService = null!;
     private IServiceProvider _services = null!;
     private CommandService _commands = null!;
