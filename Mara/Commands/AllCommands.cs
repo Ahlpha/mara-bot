@@ -83,6 +83,56 @@ namespace MG13.Commands
             await FollowupAsync("Fraktionsbank-Buchung wurde geloggt.", ephemeral: true);
         }
 
+        [SlashCommand("setfrakbank", "Setzt den Fraktionsbank-Kontostand auf einen festen Wert")]
+        public async Task SetFrakbank(
+            [Summary("amount", "Neuer Kontostand")]
+            decimal amount)
+        {
+            var executor = Context.User as SocketGuildUser;
+            if (executor == null)
+                return;
+
+            var hasFrakbankRole = executor.Roles.Any(r => r.Id == FRAKBANK_ALLOWED_ROLE_1 || r.Id == FRAKBANK_ALLOWED_ROLE_2);
+            if (!hasFrakbankRole)
+            {
+                await RespondAsync("Du hast keine Berechtigung.", ephemeral: true);
+                return;
+            }
+
+            if (amount < 0)
+            {
+                await RespondAsync("Der Kontostand darf nicht kleiner als 0 sein.", ephemeral: true);
+                return;
+            }
+
+            var targetChannel = Context.Client.GetChannel(FRAKBANK_CHANNEL_ID) as ITextChannel;
+            if (targetChannel == null)
+            {
+                await RespondAsync("Fraktionsbank-Channel konnte nicht gefunden werden.", ephemeral: true);
+                return;
+            }
+
+            await DeferAsync(ephemeral: true);
+
+            var oldBalance = await GetCurrentFrakbankBalanceAsync(targetChannel);
+            var newBalance = amount;
+
+            await targetChannel.SendMessageAsync(
+                $"{executor.DisplayName} hat den Fraktionsbank-Kontostand von {FormatMoney(oldBalance)} auf {FormatMoney(newBalance)} gesetzt.");
+
+            await DeleteOldFrakbankEmbedsAsync(targetChannel);
+
+            var balanceEmbed = new EmbedBuilder()
+                .WithTitle("Fraktionsbank Kontostand")
+                .WithDescription($"Aktueller Kontostand: **{FormatMoney(newBalance)}**")
+                .WithColor(newBalance == 0 ? Color.LightGrey : Color.Green)
+                .WithTimestamp(DateTimeOffset.Now)
+                .Build();
+
+            await targetChannel.SendMessageAsync(embed: balanceEmbed);
+            await FollowupAsync($"Fraktionsbank-Kontostand wurde auf {FormatMoney(newBalance)} gesetzt.", ephemeral: true);
+        }
+
         private static string FormatMoney(decimal value)
         {
             return $"{value.ToString("N0", CultureInfo.GetCultureInfo("de-DE"))}$";
